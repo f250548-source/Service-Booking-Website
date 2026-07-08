@@ -7,11 +7,17 @@ export const maskError = (error) => {
   const errorMessage = error?.response?.data?.message || error?.message || error?.toString() || '';
   const lowerMessage = errorMessage.toLowerCase();
 
-  // Duplicate/conflict errors
+  // Account duplicate errors
+  if (lowerMessage.includes('account with this email') ||
+      lowerMessage.includes('email already exists') ||
+      (lowerMessage.includes('already exists') && lowerMessage.includes('email'))) {
+    return 'An account with this email already exists. Please use a different email address.';
+  }
+
+  // Booking duplicate/conflict errors
   if (lowerMessage.includes('duplicate') || 
       lowerMessage.includes('e11000') || 
       lowerMessage.includes('conflict') ||
-      lowerMessage.includes('already exists') ||
       lowerMessage.includes('already booked')) {
     return 'This specific time slot has just been reserved. Please select another time.';
   }

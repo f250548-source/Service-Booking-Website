@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import FeedbackForm from '../components/FeedbackForm';
+import FeedbackHub from '../components/FeedbackHub';
 
 const API_URL = 'http://localhost:5000';
 
@@ -11,12 +13,21 @@ const maskError = (error) => {
   const errorMessage = error?.response?.data?.message || error?.message || error?.toString() || '';
   const lowerMessage = errorMessage.toLowerCase();
 
+  if (lowerMessage.includes('account with this email') ||
+      lowerMessage.includes('email already exists') ||
+      (lowerMessage.includes('already exists') && lowerMessage.includes('email'))) {
+    return 'An account with this email already exists. Please use a different email address.';
+  }
+
   if (lowerMessage.includes('duplicate') || 
       lowerMessage.includes('e11000') || 
       lowerMessage.includes('conflict') ||
-      lowerMessage.includes('already exists') ||
       lowerMessage.includes('already booked')) {
     return 'This time slot has just been reserved by someone else. Please pick an alternative time.';
+  }
+
+  if (lowerMessage.includes('not found') || lowerMessage.includes('404')) {
+    return 'The requested resource was not found. Please refresh and try again.';
   }
 
   if (lowerMessage.includes('network error') || 
@@ -627,7 +638,7 @@ export default function Dashboard({ onNavigate }) {
 
   const fetchStaff = async () => {
     try {
-      const res = await axios.get(`${API_URL}/api/users`, authHeaders());
+      const res = await axios.get(`${API_URL}/api/auth/users`, authHeaders());
       setStaff(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch (err) {
       setError(maskError(err));
@@ -779,6 +790,8 @@ export default function Dashboard({ onNavigate }) {
                   </div>
                 </div>
 
+                <FeedbackHub />
+
                 {/* GLOBAL ACTION FEED */}
                 <div className="space-y-4">
                   <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500">Live Operations Feed</h2>
@@ -810,7 +823,7 @@ export default function Dashboard({ onNavigate }) {
               </>
             )}
 
-            {isStaffView && <StaffOnboardingHub onStaffCreated={fetchBookings} />}
+            {isStaffView && <StaffOnboardingHub onStaffCreated={fetchStaff} />}
             {isServicesView && <ServiceBuilderHub onServiceUpdated={fetchBookings} />}
           </div>
         ) : isEmployee ? (
@@ -843,6 +856,8 @@ export default function Dashboard({ onNavigate }) {
           </div>
         ) : isCustomer ? (
           <div className="space-y-4">
+            <FeedbackForm />
+
             <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500">Your Scheduled Sessions</h2>
             {loading ? (
               <div className="space-y-4">
