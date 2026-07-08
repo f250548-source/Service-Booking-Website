@@ -22,14 +22,14 @@ const createAdmin = async () => {
     const admin = await User.create({
       name: 'System Administrator',
       email: 'admin@bookingsystem.com',
-      password: 'admin123', // Plain text - model will hash it
+      password: 'pak@786', // Plain text - model will hash it
       role: 'admin'
     });
 
     console.log('✅ Admin account created successfully!');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('Email:    admin@bookingsystem.com');
-    console.log('Password: admin123');
+    console.log('Password: pak@786');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('⚠️  Please change the password after first login!');
 

@@ -14,12 +14,14 @@ const authHeaders = () => {
 const maskError = (error) => {
   const errorMessage = error?.response?.data?.message || error?.message || error?.toString() || '';
   const lowerMessage = errorMessage.toLowerCase();
+  const requestUrl = (error?.config?.url || '').toLowerCase();
+  const isBookingRequest = requestUrl.includes('/bookings');
 
-  if (lowerMessage.includes('duplicate') ||
+  if (isBookingRequest && (
+      lowerMessage.includes('duplicate') ||
       lowerMessage.includes('e11000') ||
       lowerMessage.includes('conflict') ||
-      lowerMessage.includes('already exists') ||
-      lowerMessage.includes('already booked')) {
+      lowerMessage.includes('already booked'))) {
     return 'This time slot has just been reserved by someone else. Please pick an alternative time.';
   }
 

@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import Button from '../components/ui/Button';
-import Card, { KpiCard } from '../components/ui/Card';
-import StatusPill from '../components/ui/StatusPill';
-import Input, { Label, Select, Textarea } from '../components/ui/Input';
-import { TabNav } from '../components/ui/NavBar';
 
 const API_URL = 'http://localhost:5000';
 
@@ -16,15 +11,15 @@ const maskError = (error) => {
   const errorMessage = error?.response?.data?.message || error?.message || error?.toString() || '';
   const lowerMessage = errorMessage.toLowerCase();
 
-  if (lowerMessage.includes('duplicate') ||
-      lowerMessage.includes('e11000') ||
+  if (lowerMessage.includes('duplicate') || 
+      lowerMessage.includes('e11000') || 
       lowerMessage.includes('conflict') ||
       lowerMessage.includes('already exists') ||
       lowerMessage.includes('already booked')) {
     return 'This time slot has just been reserved by someone else. Please pick an alternative time.';
   }
 
-  if (lowerMessage.includes('network error') ||
+  if (lowerMessage.includes('network error') || 
       lowerMessage.includes('network') ||
       lowerMessage.includes('fetch') ||
       lowerMessage.includes('connection') ||
@@ -32,26 +27,18 @@ const maskError = (error) => {
     return 'We are having trouble communicating with the server. Please verify your internet connection.';
   }
 
-  if (lowerMessage.includes('jwt') ||
-      lowerMessage.includes('expired') ||
+  if (lowerMessage.includes('jwt') || 
+      lowerMessage.includes('expired') || 
       lowerMessage.includes('token') ||
       lowerMessage.includes('unauthorized') ||
       lowerMessage.includes('invalid token')) {
     return 'Your session has safely closed. Please quickly log back in.';
   }
 
-  if (lowerMessage.includes('validation') ||
+  if (lowerMessage.includes('validation') || 
       lowerMessage.includes('required') ||
       lowerMessage.includes('invalid')) {
     return 'Please check your input and try again.';
-  }
-
-  if (lowerMessage.includes('status') && lowerMessage.includes('invalid')) {
-    return 'Invalid booking status. Please check your request.';
-  }
-
-  if (lowerMessage.includes('not found')) {
-    return 'The requested resource was not found.';
   }
 
   return errorMessage || 'An unexpected error occurred. Please try again.';
@@ -80,19 +67,42 @@ function formatBookingDate(dateStr) {
   });
 }
 
-function AccessDenied() {
+// =========================================================================
+// LUXURY THEME UI COMPONENTS
+// =========================================================================
+
+function StatusBadge({ status }) {
+  const styles = {
+    pending: 'bg-yellow-400/10 text-yellow-400 border-yellow-400/20',
+    confirmed: 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20',
+    cancelled: 'bg-red-400/10 text-red-400 border-red-400/20',
+    completed: 'bg-sky-400/10 text-sky-400 border-sky-400/20',
+  };
+
   return (
-    <Card className="px-6 py-12 text-center">
-      <svg className="mx-auto mb-4 h-16 w-16 text-status-cancelled/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-      <h3 className="text-xl font-heading font-bold uppercase tracking-tight">Access Denied</h3>
-      <p className="mt-2 text-sm text-text-secondary">You don't have permission to access this feature.</p>
-    </Card>
+    <span className={`inline-flex rounded-md border px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${styles[status] || styles.pending}`}>
+      {status || 'pending'}
+    </span>
   );
 }
 
-function StaffOnboardingHub({ onStaffCreated, staffList }) {
+function AccessDenied() {
+  return (
+    <div className="rounded-2xl border border-red-500/30 bg-zinc-900/40 backdrop-blur-md px-6 py-12 text-center">
+      <svg className="mx-auto mb-4 h-16 w-16 text-red-400/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+      <h3 className="text-xl font-black text-red-400 uppercase tracking-tight">Access Denied</h3>
+      <p className="mt-2 text-sm text-zinc-400">You don't have permission to access this feature.</p>
+    </div>
+  );
+}
+
+// =========================================================================
+// FUNCTIONAL SUB-HUBS (SERVICES & STAFF)
+// =========================================================================
+
+function StaffOnboardingHub({ onStaffCreated }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -130,88 +140,89 @@ function StaffOnboardingHub({ onStaffCreated, staffList }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <div className="mb-6">
-          <h2 className="text-xl font-heading font-bold">Staff Onboarding Hub</h2>
-          <p className="mt-1 text-sm text-text-secondary">Create new manager and employee accounts</p>
+    <div className="rounded-2xl border border-amber-500/20 bg-zinc-950 p-6 shadow-2xl">
+      <div className="mb-6">
+        <h2 className="text-xl font-black uppercase tracking-tight text-amber-400">Staff Onboarding Hub</h2>
+        <p className="mt-1 text-sm text-zinc-400">Create new manager and employee accounts</p>
+      </div>
+
+      {error && (
+        <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="mb-4 rounded-xl bg-yellow-400 px-4 py-3 text-sm font-bold text-black">
+          {success}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+            Full name
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            placeholder="John Smith"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-all focus:border-yellow-400"
+          />
         </div>
 
-        {error && (
-          <div className="mb-4 rounded-xl border border-status-cancelled/40 bg-status-cancelled/10 px-4 py-3 text-sm font-medium text-status-cancelled">
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div className="mb-4 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-semibold text-gold-light">
-            {success}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label>Full name</Label>
-            <Input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="John Smith" />
-          </div>
-          <div>
-            <Label>Email address</Label>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="john@company.com" />
-          </div>
-          <div>
-            <Label>Temporary password</Label>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
-          </div>
-          <div>
-            <Label>Role</Label>
-            <Select value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="employee">Employee</option>
-              <option value="manager">Manager</option>
-            </Select>
-          </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? 'Creating account...' : 'Create staff account'}
-          </Button>
-        </form>
-      </Card>
-
-      <Card>
-        <div className="mb-6">
-          <h2 className="text-xl font-heading font-bold">Staff Directory</h2>
-          <p className="mt-1 text-sm text-text-secondary">Current team members</p>
+        <div>
+          <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+            Email address
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            placeholder="john@company.com"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-all focus:border-yellow-400"
+          />
         </div>
 
-        {staffList && staffList.length > 0 ? (
-          <div className="space-y-3">
-            {staffList.map((staffMember) => (
-              <div
-                key={staffMember._id}
-                className="rounded-lg border border-noir-border bg-noir-surfaceAlt p-4 hover:border-gold/30 transition-all duration-200"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-text-primary">{staffMember.name}</h3>
-                    <p className="text-sm text-text-secondary">{staffMember.email}</p>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase border ${
-                    staffMember.role === 'admin'
-                      ? 'bg-gold/20 text-gold-light border-gold/30'
-                      : staffMember.role === 'manager'
-                      ? 'bg-status-pending/20 text-status-pending border-status-pending/40'
-                      : 'bg-noir-border/30 text-text-secondary border-noir-border'
-                  }`}>
-                    {staffMember.role}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-lg border border-dashed border-noir-border bg-noir-surfaceAlt/50 px-6 py-12 text-center text-text-secondary">
-            No staff members found.
-          </div>
-        )}
-      </Card>
+        <div>
+          <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+            Temporary password
+          </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            placeholder="••••••••"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition-all focus:border-yellow-400"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+            Role
+          </label>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition-all focus:border-yellow-400"
+          >
+            <option value="employee">Employee</option>
+            <option value="manager">Manager</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-xl bg-yellow-400 px-6 py-3 text-sm font-black uppercase tracking-widest text-black shadow-lg transition-all hover:bg-yellow-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? 'Creating account...' : 'Create staff account'}
+        </button>
+      </form>
     </div>
   );
 }
@@ -223,7 +234,13 @@ function ServiceBuilderHub({ onServiceUpdated }) {
   const [editingService, setEditingService] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [formData, setFormData] = useState({ name: '', description: '', duration: '', price: '' });
+
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    duration: '',
+    price: ''
+  });
 
   useEffect(() => {
     fetchServices();
@@ -248,10 +265,18 @@ function ServiceBuilderHub({ onServiceUpdated }) {
 
     try {
       if (editingService) {
-        await axios.put(`${API_URL}/api/services/${editingService._id}`, formData, authHeaders());
+        await axios.put(
+          `${API_URL}/api/services/${editingService._id}`,
+          formData,
+          authHeaders()
+        );
         setSuccess('Service updated successfully!');
       } else {
-        await axios.post(`${API_URL}/api/services`, formData, authHeaders());
+        await axios.post(
+          `${API_URL}/api/services`,
+          formData,
+          authHeaders()
+        );
         setSuccess('Service created successfully!');
       }
 
@@ -284,7 +309,7 @@ function ServiceBuilderHub({ onServiceUpdated }) {
 
     try {
       await axios.delete(`${API_URL}/api/services/${serviceId}`, authHeaders());
-      setSuccess('Service deleted successfully.');
+      setSuccess('Service deleted successfully!');
       fetchServices();
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -299,57 +324,109 @@ function ServiceBuilderHub({ onServiceUpdated }) {
   };
 
   return (
-    <Card>
+    <div className="rounded-2xl border border-amber-500/20 bg-zinc-950 p-6 shadow-2xl">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-heading font-bold">Service Builder Hub</h2>
-          <p className="mt-1 text-sm text-text-secondary">Create and manage your service offerings</p>
+          <h2 className="text-xl font-black uppercase tracking-tight text-amber-400">Service Builder Hub</h2>
+          <p className="mt-1 text-sm text-zinc-400">Create and manage your service offerings</p>
         </div>
-        <Button size="sm" onClick={() => setShowForm(!showForm)}>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-black uppercase tracking-widest text-black transition-all hover:bg-yellow-300 active:scale-95"
+        >
           {showForm ? 'Cancel' : '+ New Service'}
-        </Button>
+        </button>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-status-cancelled/40 bg-status-cancelled/10 px-4 py-3 text-sm font-medium text-status-cancelled">
+        <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="mb-4 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-semibold text-gold-light">
+        <div className="mb-4 rounded-xl bg-yellow-400 px-4 py-3 text-sm font-bold text-black">
           {success}
         </div>
       )}
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="mb-6 rounded-lg border border-noir-border bg-noir-surfaceAlt p-6">
-          <h3 className="mb-4 text-lg font-heading font-semibold text-text-primary">
+        <form onSubmit={handleSubmit} className="mb-6 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+          <h3 className="mb-4 text-lg font-bold text-white">
             {editingService ? 'Edit Service' : 'Create New Service'}
           </h3>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <Label>Service name</Label>
-              <Input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required placeholder="Haircut" />
+              <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+                Service name
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+                placeholder="Haircut"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-yellow-400"
+              />
             </div>
+
             <div>
-              <Label>Duration (minutes)</Label>
-              <Input type="number" value={formData.duration} onChange={(e) => setFormData({ ...formData, duration: e.target.value })} required placeholder="30" />
+              <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+                Duration (minutes)
+              </label>
+              <input
+                type="number"
+                value={formData.duration}
+                onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                required
+                placeholder="30"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-yellow-400"
+              />
             </div>
+
             <div>
-              <Label>Price ($)</Label>
-              <Input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: e.target.value })} required placeholder="50" />
+              <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+                Price ($)
+              </label>
+              <input
+                type="number"
+                value={formData.price}
+                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                required
+                placeholder="50"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-yellow-400"
+              />
             </div>
+
             <div className="md:col-span-2">
-              <Label>Description</Label>
-              <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Describe your service..." rows={3} />
+              <label className="mb-1.5 block text-xs font-black uppercase tracking-widest text-zinc-400">
+                Description
+              </label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Describe your service..."
+                rows={3}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-yellow-400 resize-none"
+              />
             </div>
           </div>
+
           <div className="mt-4 flex gap-2">
-            <Button type="submit" disabled={loading}>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-xl bg-yellow-400 px-6 py-3 text-sm font-black uppercase tracking-widest text-black transition-all hover:bg-yellow-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {loading ? 'Saving...' : (editingService ? 'Update Service' : 'Create Service')}
-            </Button>
-            <Button type="button" variant="ghost" onClick={handleCancel}>Cancel</Button>
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="rounded-xl border border-zinc-700 bg-zinc-950 px-6 py-3 text-sm font-black uppercase tracking-widest text-zinc-400 transition-all hover:bg-zinc-800 active:scale-95"
+            >
+              Cancel
+            </button>
           </div>
         </form>
       )}
@@ -357,81 +434,98 @@ function ServiceBuilderHub({ onServiceUpdated }) {
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="animate-pulse rounded-lg border border-noir-border bg-noir-surfaceAlt p-6">
-              <div className="mb-3 h-5 w-1/3 rounded-lg bg-noir-border" />
-              <div className="h-3 w-1/2 rounded bg-noir-border/60" />
+            <div key={i} className="animate-pulse rounded-xl border border-zinc-800 bg-zinc-900 p-6 shadow-sm">
+              <div className="mb-3 h-5 w-1/3 rounded-lg bg-zinc-800" />
+              <div className="h-3 w-1/2 rounded bg-zinc-800/60" />
             </div>
           ))}
         </div>
       ) : services.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-noir-border bg-noir-surfaceAlt/50 px-6 py-12 text-center text-text-secondary">
+        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/50 px-6 py-12 text-center text-zinc-500">
           No services found. Create your first service to get started.
         </div>
       ) : (
         <div className="space-y-3">
           {services.map((service) => (
-            <div key={service._id} className="rounded-lg border border-noir-border bg-noir-surfaceAlt/60 p-4 hover:border-gold/30 transition-all">
+            <div
+              key={service._id}
+              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 shadow-sm hover:border-amber-500/30 transition-all"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-text-primary">{service.name}</h3>
-                  {service.description && <p className="mt-1 text-sm text-text-secondary">{service.description}</p>}
-                  <div className="mt-2 flex gap-4 text-sm text-gold-light/80">
+                  <h3 className="font-bold text-white">{service.name}</h3>
+                  {service.description && (
+                    <p className="mt-1 text-sm text-zinc-400">{service.description}</p>
+                  )}
+                  <div className="mt-2 flex gap-4 text-sm text-amber-400/80">
                     {service.duration && <span>{service.duration} min</span>}
                     {service.price && <span>${service.price}</span>}
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => handleEdit(service)}>Edit</Button>
-                  <Button variant="danger" size="sm" onClick={() => handleDelete(String(service._id))}>Delete</Button>
+                  <button
+                    onClick={() => handleEdit(service)}
+                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all hover:bg-zinc-700 active:scale-95"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(service._id)}
+                    className="rounded-lg border border-red-900/30 bg-red-950/20 px-3 py-1.5 text-xs font-medium text-red-400 transition-all hover:bg-red-900/30 active:scale-95"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             </div>
           ))}
         </div>
       )}
-    </Card>
+    </div>
   );
 }
+
+// =========================================================================
+// BOOKING CARDS (CUSTOMER & STAFF)
+// =========================================================================
 
 function CustomerBookingCard({ booking, onCancelRequest, fadingOut }) {
   const serviceName = booking.serviceId?.name || 'Service';
 
   return (
-    <Card
-      className={`p-8 transition-all ${
-        fadingOut ? 'opacity-40 pointer-events-none' : 'hover:border-gold/20 hover:-translate-y-0.5'
+    <div
+      className={`rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm transition-all ${
+        fadingOut ? 'opacity-40 pointer-events-none' : 'hover:border-amber-500/20 hover:-translate-y-0.5'
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-heading font-semibold text-text-primary">{serviceName}</h3>
-          <p className="mt-1 text-sm text-text-secondary">
+          <h3 className="text-lg font-black uppercase text-white">{serviceName}</h3>
+          <p className="mt-1 text-sm text-zinc-400">
             {formatBookingDate(booking.date)} at {booking.startTime}
           </p>
         </div>
-        <StatusPill status={booking.status} />
+        <StatusBadge status={booking.status} />
       </div>
 
       {booking.serviceId?.price != null && (
-        <p className="mt-4 text-sm font-semibold text-gold-light">
+        <p className="mt-4 text-sm font-semibold text-amber-400">
           ${booking.serviceId.price}
           {booking.serviceId.duration && (
-            <span className="text-text-secondary font-normal"> · {booking.serviceId.duration} min</span>
+            <span className="text-zinc-500 font-normal"> · {booking.serviceId.duration} min</span>
           )}
         </p>
       )}
 
-      <Button
+      <button
         type="button"
-        variant="ghost"
-        size="sm"
         onClick={() => onCancelRequest(booking)}
         disabled={fadingOut || booking.status === 'cancelled' || booking.status === 'completed'}
-        className="mt-5"
+        className="mt-5 rounded-lg border border-red-500/20 bg-red-950/20 px-4 py-2 text-sm font-medium text-red-400 transition-all hover:bg-red-900/30 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
       >
         Cancel Appointment
-      </Button>
-    </Card>
+      </button>
+    </div>
   );
 }
 
@@ -439,58 +533,59 @@ function StaffBookingCard({ booking, onUpdateStatus }) {
   const serviceName = booking.serviceId?.name || 'Service';
 
   return (
-    <Card className="p-4 hover:border-gold/20 transition-all">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-text-primary truncate">{serviceName}</h3>
-            <StatusPill status={booking.status} className="text-xs px-2 py-0.5" />
-          </div>
-          <p className="mt-1 text-xs text-gold-light/80 font-medium truncate">
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm hover:border-amber-500/20 hover:-translate-y-0.5 transition-all">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-black uppercase text-white">{serviceName}</h3>
+          <p className="mt-1 text-sm text-amber-400/80 font-medium">
             {booking.customerName} ({booking.customerEmail})
           </p>
-          <p className="mt-0.5 text-xs text-text-secondary">
+          <p className="mt-1 text-sm text-zinc-400">
             {formatBookingDate(booking.date)} at {booking.startTime}
-            {booking.serviceId?.price != null && (
-              <span className="text-gold-light"> · ${booking.serviceId.price}</span>
-            )}
           </p>
         </div>
+        <StatusBadge status={booking.status} />
       </div>
 
-      <div className="mt-3 flex gap-2">
+      {booking.serviceId?.price != null && (
+        <p className="mt-4 text-sm font-semibold text-amber-400">
+          ${booking.serviceId.price}
+          {booking.serviceId.duration && (
+            <span className="text-zinc-500 font-normal"> · {booking.serviceId.duration} min</span>
+          )}
+        </p>
+      )}
+
+      <div className="mt-5 flex gap-2">
         {booking.status === 'pending' && (
           <>
-            <Button variant="electric" size="sm" onClick={() => onUpdateStatus(booking._id, 'confirmed')}>
+            <button
+              onClick={() => onUpdateStatus(booking._id, 'confirmed')}
+              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-white transition-all hover:bg-emerald-600 active:scale-95"
+            >
               Confirm
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => onUpdateStatus(booking._id, 'cancelled')}>
+            </button>
+            <button
+              onClick={() => onUpdateStatus(booking._id, 'cancelled')}
+              className="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-2 text-sm font-medium text-red-400 transition-all hover:bg-red-900/40 active:scale-95"
+            >
               Cancel
-            </Button>
+            </button>
           </>
         )}
         {booking.status === 'confirmed' && (
-          <Button variant="ghost" size="sm" onClick={() => onUpdateStatus(booking._id, 'completed')}>
+          <button
+            onClick={() => onUpdateStatus(booking._id, 'completed')}
+            className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-bold text-white transition-all hover:bg-sky-600 active:scale-95"
+          >
             Mark Complete
-          </Button>
+          </button>
         )}
       </div>
-    </Card>
-  );
-}
-
-function BookingSkeleton({ count = 3, dense = false }) {
-  return (
-    <div className="space-y-3">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={`animate-pulse rounded-lg border border-noir-border bg-noir-surfaceAlt ${dense ? 'p-4' : 'p-6'}`}>
-          <div className="mb-2 h-4 w-1/3 rounded bg-noir-border" />
-          <div className="h-3 w-1/2 rounded bg-noir-border/50" />
-        </div>
-      ))}
     </div>
   );
 }
+
 
 export default function Dashboard({ onNavigate }) {
   const { name, role } = getUserInfo();
@@ -500,6 +595,7 @@ export default function Dashboard({ onNavigate }) {
   const [success, setSuccess] = useState('');
   const [fadingIds, setFadingIds] = useState(new Set());
   const [staff, setStaff] = useState([]);
+  const [loadingStaff, setLoadingStaff] = useState(false);
 
   const currentPath = window.location.pathname;
   const isManager = role === 'admin' || role === 'manager';
@@ -513,6 +609,7 @@ export default function Dashboard({ onNavigate }) {
   useEffect(() => {
     fetchBookings();
     if (isStaffView && isManager) {
+      setLoadingStaff(true);
       fetchStaff();
     }
   }, [currentPath]);
@@ -530,32 +627,54 @@ export default function Dashboard({ onNavigate }) {
 
   const fetchStaff = async () => {
     try {
-      const res = await axios.get(`${API_URL}/api/auth/users`, authHeaders());
+      const res = await axios.get(`${API_URL}/api/users`, authHeaders());
       setStaff(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch (err) {
       setError(maskError(err));
+    } finally {
+      setLoadingStaff(false);
     }
   };
 
   const handleCancelRequest = (booking) => {
     setFadingIds(prev => new Set(prev).add(booking._id));
-
+    
     setTimeout(async () => {
       try {
-        await axios.put(`${API_URL}/api/bookings/${booking._id}`, { status: 'cancelled' }, authHeaders());
-        setBookings(prev => prev.map(b => b._id === booking._id ? { ...b, status: 'cancelled' } : b));
-        setFadingIds(prev => { const next = new Set(prev); next.delete(booking._id); return next; });
+        await axios.put(
+          `${API_URL}/api/bookings/${booking._id}`,
+          { status: 'cancelled' },
+          authHeaders()
+        );
+        setBookings(prev => prev.map(b => 
+          b._id === booking._id ? { ...b, status: 'cancelled' } : b
+        ));
+        setFadingIds(prev => {
+          const next = new Set(prev);
+          next.delete(booking._id);
+          return next;
+        });
       } catch (err) {
         setError(maskError(err));
-        setFadingIds(prev => { const next = new Set(prev); next.delete(booking._id); return next; });
+        setFadingIds(prev => {
+          const next = new Set(prev);
+          next.delete(booking._id);
+          return next;
+        });
       }
     }, 450);
   };
 
   const handleUpdateStatus = async (bookingId, newStatus) => {
     try {
-      await axios.put(`${API_URL}/api/bookings/${bookingId}`, { status: newStatus }, authHeaders());
-      setBookings(prev => prev.map(b => b._id === bookingId ? { ...b, status: newStatus } : b));
+      await axios.put(
+        `${API_URL}/api/bookings/${bookingId}`,
+        { status: newStatus },
+        authHeaders()
+      );
+      setBookings(prev => prev.map(b => 
+        b._id === bookingId ? { ...b, status: newStatus } : b
+      ));
       setSuccess(`Booking ${newStatus} successfully`);
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -563,75 +682,127 @@ export default function Dashboard({ onNavigate }) {
     }
   };
 
-  const customerBookings = bookings.filter(b => b.customerEmail === getUserInfo().email);
+  const customerBookings = bookings.filter(b => 
+    b.customerEmail === getUserInfo().email
+  );
+
   const pendingBookings = bookings.filter(b => b.status === 'pending');
   const confirmedBookings = bookings.filter(b => b.status === 'confirmed');
   const totalRevenue = bookings
     .filter(b => b.status === 'completed' || b.status === 'confirmed')
     .reduce((sum, b) => sum + (b.serviceId?.price || 0), 0);
 
-  const managerTabs = [
-    { href: '/dashboard', label: 'Overview' },
-    { href: '/dashboard/services', label: 'Services' },
-    { href: '/dashboard/staff', label: 'Staff' },
-  ];
-
   return (
-    <div className={`min-h-screen bg-noir-bg px-4 ${isCustomer ? 'py-12 sm:py-16' : 'py-8'}`}>
+    <div className="min-h-screen bg-black text-white font-sans selection:bg-yellow-400 selection:text-black px-4 py-10">
       <div className="mx-auto max-w-6xl">
-        <div className={isCustomer ? 'mb-12' : 'mb-8'}>
-          <p className="mb-2 text-sm font-semibold tracking-widest uppercase text-gold">
+        
+        {/* HEADER */}
+        <div className="mb-10">
+          <p className="mb-2 text-sm font-bold tracking-widest uppercase text-amber-400">
             System Dashboard
           </p>
-          <h1 className={`font-heading font-bold tracking-tight ${isCustomer ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}`}>
-            Welcome back, {name}<span className="text-electric">.</span>
+          <h1 className="text-4xl font-black tracking-tight uppercase italic">
+            Welcome back, {name}<span className="text-yellow-400">.</span>
           </h1>
-          <p className="mt-3 text-text-secondary max-w-xl">
-            {isManager ? 'Manage your enterprise operational pipeline, system staff tokens, and product structures.' :
-             isEmployee ? 'View and update live customer appointment logs.' :
+          <p className="mt-3 text-zinc-400 max-w-xl">
+            {isManager ? 'Manage your enterprise operational pipeline, system staff tokens, and product structures.' : 
+             isEmployee ? 'View and update live customer appointment logs.' : 
              'Review, modify, and monitor your personalized scheduled services.'}
           </p>
         </div>
 
+        {/* COMPREHENSIVE MANAGER HEADER SUB-ROUTER TAB NAVIGATION */}
         {isManager && (
-          <TabNav tabs={managerTabs} activePath={currentPath} onNavigate={onNavigate} />
+          <div className="mb-8 flex gap-2 border-b border-zinc-800">
+            <button
+              onClick={() => onNavigate('/dashboard')}
+              className={`px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all border-b-2 -mb-0.5 ${
+                isMainDashboard ? 'border-yellow-400 text-yellow-400' : 'border-transparent text-zinc-500 hover:text-white'
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              onClick={() => onNavigate('/dashboard/services')}
+              className={`px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all border-b-2 -mb-0.5 ${
+                isServicesView ? 'border-yellow-400 text-yellow-400' : 'border-transparent text-zinc-500 hover:text-white'
+              }`}
+            >
+              Services
+            </button>
+            <button
+              onClick={() => onNavigate('/dashboard/staff')}
+              className={`px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all border-b-2 -mb-0.5 ${
+                isStaffView ? 'border-yellow-400 text-yellow-400' : 'border-transparent text-zinc-500 hover:text-white'
+              }`}
+            >
+              Staff
+            </button>
+          </div>
         )}
 
+        {/* FEEDBACK PROMPTS */}
         {error && (
-          <div className="mb-6 rounded-xl border border-status-cancelled/40 bg-status-cancelled/10 px-4 py-3 text-sm font-medium text-status-cancelled">
+          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mb-6 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-semibold text-gold-light">
+          <div className="mb-6 rounded-xl bg-yellow-400 px-4 py-3 text-sm font-bold text-black shadow-lg">
             {success}
           </div>
         )}
 
+        {/* DYNAMIC VIEW CONTAINER RENDERING BY ROLES */}
         {isManager ? (
           <div>
             {isMainDashboard && (
               <>
+                {/* SYSTEM ANALYTICS COMPONENT GRID */}
                 <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-4 mb-8">
-                  <KpiCard label="Total Bookings" value={bookings.length} />
-                  <KpiCard label="Pending Tasks" value={pendingBookings.length} />
-                  <KpiCard label="Confirmed Slots" value={confirmedBookings.length} />
-                  <KpiCard label="Gross Ledger Balance" value={`$${totalRevenue}`} />
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm">
+                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Total Bookings</p>
+                    <p className="mt-2 text-3xl font-black text-white">{bookings.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm">
+                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Pending Tasks</p>
+                    <p className="mt-2 text-3xl font-black text-yellow-400">{pendingBookings.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm">
+                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Confirmed Slots</p>
+                    <p className="mt-2 text-3xl font-black text-emerald-400">{confirmedBookings.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-xl backdrop-blur-sm">
+                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Gross Ledger Balance</p>
+                    <p className="mt-2 text-3xl font-black text-amber-400">${totalRevenue}</p>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  <h2 className="text-xs font-semibold uppercase tracking-widest text-text-secondary">Live Operations Feed</h2>
+                {/* GLOBAL ACTION FEED */}
+                <div className="space-y-4">
+                  <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500">Live Operations Feed</h2>
                   {loading ? (
-                    <BookingSkeleton count={3} dense />
+                    <div className="space-y-4">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+                          <div className="mb-3 h-5 w-1/3 rounded bg-zinc-800" />
+                          <div className="h-3 w-1/2 rounded bg-zinc-800/50" />
+                        </div>
+                      ))}
+                    </div>
                   ) : bookings.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-noir-border bg-noir-surfaceAlt/50 px-6 py-12 text-center text-text-secondary">
+                    <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-6 py-12 text-center text-zinc-500">
                       No system bookings discovered.
                     </div>
                   ) : (
-                    <div className="grid gap-3 md:grid-cols-2">
+                    <div className="grid gap-4 md:grid-cols-2">
                       {bookings.map((booking) => (
-                        <StaffBookingCard key={booking._id} booking={booking} onUpdateStatus={handleUpdateStatus} />
+                        <StaffBookingCard
+                          key={booking._id}
+                          booking={booking}
+                          onUpdateStatus={handleUpdateStatus}
+                        />
                       ))}
                     </div>
                   )}
@@ -639,37 +810,55 @@ export default function Dashboard({ onNavigate }) {
               </>
             )}
 
-            {isStaffView && <StaffOnboardingHub onStaffCreated={fetchStaff} staffList={staff} />}
+            {isStaffView && <StaffOnboardingHub onStaffCreated={fetchBookings} />}
             {isServicesView && <ServiceBuilderHub onServiceUpdated={fetchBookings} />}
           </div>
         ) : isEmployee ? (
-          <div className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-text-secondary">Live Operations Feed</h2>
+          <div className="space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500">Live Operations Feed</h2>
             {loading ? (
-              <BookingSkeleton count={3} dense />
+              <div className="space-y-4">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+                    <div className="mb-3 h-5 w-1/3 rounded bg-zinc-800" />
+                    <div className="h-3 w-1/2 rounded bg-zinc-800/50" />
+                  </div>
+                ))}
+              </div>
             ) : bookings.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-noir-border bg-noir-surfaceAlt/50 px-6 py-12 text-center text-text-secondary">
+              <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-6 py-12 text-center text-zinc-500">
                 No active operational entries discovered.
               </div>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2">
                 {bookings.map((booking) => (
-                  <StaffBookingCard key={booking._id} booking={booking} onUpdateStatus={handleUpdateStatus} />
+                  <StaffBookingCard
+                    key={booking._id}
+                    booking={booking}
+                    onUpdateStatus={handleUpdateStatus}
+                  />
                 ))}
               </div>
             )}
           </div>
         ) : isCustomer ? (
-          <div className="space-y-6">
-            <h2 className="text-sm font-heading font-semibold uppercase tracking-widest text-gold-light">Your Scheduled Sessions</h2>
+          <div className="space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500">Your Scheduled Sessions</h2>
             {loading ? (
-              <BookingSkeleton count={2} />
+              <div className="space-y-4">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div key={i} className="animate-pulse rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+                    <div className="mb-3 h-5 w-1/3 rounded bg-zinc-800" />
+                    <div className="h-3 w-1/2 rounded bg-zinc-800/50" />
+                  </div>
+                ))}
+              </div>
             ) : customerBookings.length === 0 ? (
-              <Card className="border-dashed px-6 py-16 text-center text-text-secondary">
+              <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 px-6 py-12 text-center text-zinc-500">
                 You haven't reserved any time slots yet.
-              </Card>
+              </div>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {customerBookings.map((booking) => (
                   <CustomerBookingCard
                     key={booking._id}
@@ -684,6 +873,7 @@ export default function Dashboard({ onNavigate }) {
         ) : (
           <AccessDenied />
         )}
+
       </div>
     </div>
   );

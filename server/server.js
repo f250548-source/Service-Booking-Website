@@ -7,6 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 import Handler from './middleware/errorMiddleware.js';
 
 const app = express();
@@ -37,7 +38,8 @@ mongoose.connect(mongoURI)
 app.use('/api/auth', authRoutes);         
 app.use('/api/bookings', bookingRoutes);     
 app.use('/api/services', serviceRoutes);
-app.use('/api/contacts', contactRoutes);     
+app.use('/api/contacts', contactRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 app.get('/', (req, res) => {
     res.send('Booking System API is running smoothly...');

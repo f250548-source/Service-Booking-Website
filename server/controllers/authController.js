@@ -51,6 +51,10 @@ export const createStaff = async (req, res, next) => {
     try {
         const { name, email, password, role } = req.body;
 
+        // #region agent log
+        fetch('http://127.0.0.1:7706/ingest/da5805c6-98b7-4a77-b8f6-239a092ae377',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'26f6df'},body:JSON.stringify({sessionId:'26f6df',location:'authController.js:createStaff',message:'createStaff called',data:{role,requesterRole:req.user?.role,hasEmail:!!email},timestamp:Date.now(),hypothesisId:'H2'})}).catch(()=>{});
+        // #endregion
+
         // Only allow manager or employee roles for staff creation
         if (!['manager', 'employee'].includes(role)) {
             return res.status(400).json({
@@ -72,6 +76,9 @@ export const createStaff = async (req, res, next) => {
 
         const existingUser = await User.findOne({ email });
         if (existingUser) {
+            // #region agent log
+            fetch('http://127.0.0.1:7706/ingest/da5805c6-98b7-4a77-b8f6-239a092ae377',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'26f6df'},body:JSON.stringify({sessionId:'26f6df',location:'authController.js:createStaff',message:'duplicate email rejected',data:{statusCode:400},timestamp:Date.now(),hypothesisId:'H1'})}).catch(()=>{});
+            // #endregion
             return res.status(400).json({
                 data: null,
                 token: null,
@@ -89,6 +96,9 @@ export const createStaff = async (req, res, next) => {
             message: 'Staff account created successfully'
         });
     } catch (error) {
+        // #region agent log
+        fetch('http://127.0.0.1:7706/ingest/da5805c6-98b7-4a77-b8f6-239a092ae377',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'26f6df'},body:JSON.stringify({sessionId:'26f6df',location:'authController.js:createStaff',message:'createStaff catch',data:{errorName:error?.name,errorCode:error?.code,errorMessage:error?.message},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
+        // #endregion
         next(error);
     }
 };
